@@ -1,0 +1,19 @@
+{
+  "name": "BuffloDownloadManager",
+  "slug": "bufflodownloadmanager",
+  "version": "0.7.0",
+  "category": "Network",
+  "platforms": [
+    "linux"
+  ],
+  "license": "MIT",
+  "homepage": "",
+  "title_en": "BuffloDownloadManager — 32 connections, scheduler, magnet",
+  "description_en": "Download manager for http/https/ftp(s) files, magnet links and yt-dlp video/audio. Up to 32 connections via aria2c, pause/resume with server-file-changed check, start-at scheduling, category folders, page link grabber, clipboard watch, SHA-256 verify. English UI with Korean switch. BuffloZip v25 size spec (13px body, 20px toolbar icons) plus fast hover tooltips only, no program name before the menu, new download-arrow icon.",
+  "title_ko": "BuffloDownloadManager — 연결 32개·예약·magnet",
+  "description_ko": "http/https/ftp(s) 파일, magnet, yt-dlp 영상/음성 다운로드 관리자입니다. aria2c로 연결 최대 32개, 서버 파일 변경 검사가 있는 일시정지/이어받기, 시작 시각 예약, 분류 폴더, 페이지 링크 수집, 클립보드 감시, SHA-256 검증을 지원합니다. 영어 기본, 한국어 전환 가능. BuffloZip v25 사이즈 규격(본문 13px·도구모음 아이콘 20px)에 빠른 마우스오버 툴팁만 추가, 메뉴 앞 프로그램 이름 없음, 새 다운로드 화살표 아이콘.",
+  "install_ubuntu": "unzip bufflodownloadmanager-261220-v7.zip && cd bufflodownloadmanager && ./build-appimage.sh --install-deps --install",
+  "install_arch": "unzip bufflodownloadmanager-261220-v7.zip && cd bufflodownloadmanager && ./build-appimage.sh --install-deps --install",
+  "source_zip": "bufflodownloadmanager-261220-v7.zip",
+  "made_by": "Bufflo (Rust + Tauri)"
+}

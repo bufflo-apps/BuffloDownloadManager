@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="caramel">
+<head>
+<meta charset="utf-8">
+<title>BuffloDownloadManager</title>
+<link rel="stylesheet" href="style.css">
+<script>try{var t=localStorage.getItem("bdm-theme");if(["dark-green","navy","dark-gray","caramel","light-gray","slate"].includes(t))document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<!-- 메뉴바 (BuffloZip 방식) -->
+<div id="menubar">
+  <div class="menu"><button id="menuFile">File</button><div class="dropdown">
+    <button data-act="add"><span class="dd-label" data-i18n="add">+ Download</span><span>Ctrl+Enter</span></button>
+    <button data-act="paste"><span class="dd-label" data-i18n="paste">Paste</span></button>
+    <button data-act="grab"><span class="dd-label" data-i18n="grab">Grab links from page</span></button>
+    <hr>
+    <button data-act="openDir"><span class="dd-label" data-i18n="openDir">Open folder</span></button>
+  </div></div>
+  <div class="menu"><button id="menuEdit">Edit</button><div class="dropdown">
+    <button data-act="pauseAll"><span class="dd-label" data-i18n="pauseAll">Pause all</span></button>
+    <button data-act="resumeAll"><span class="dd-label" data-i18n="resumeAll">Resume all</span></button>
+    <hr>
+    <button data-act="clearDone"><span class="dd-label" data-i18n="clearDone">Clear completed</span></button>
+  </div></div>
+  <div class="menu"><button id="menuHelp">Help</button><div class="dropdown">
+    <button data-act="help"><span class="dd-label" data-i18n="help">How it works</span></button>
+  </div></div>
+  <div id="title-path"><span id="sub">Download queue with pause &amp; resume</span></div>
+  <div id="top-pick">
+    <button id="langBtn" class="ghost">English</button>
+    <label class="themePick" title="Theme">🎨 <select id="theme"><optgroup id="themeDark" label="Dark"><option value="dark-green">Dark Green</option><option value="navy">Navy</option><option value="dark-gray">Dark Gray</option></optgroup><optgroup id="themeCalm" label="Calm"><option value="caramel">Cafe Caramel</option><option value="light-gray">Light Gray</option><option value="slate">Slate Blue</option></optgroup></select></label>
+  </div>
+</div>
+
+<!-- 도구모음 (BuffloZip v25 사이즈: 아이콘 20px + 아래 이름, 빠른 툴팁) -->
+<div id="toolbar">
+  <button id="addBtn" class="primary" data-tip="+ Download (Ctrl+Enter)"><span class="ic">⬇️</span><span class="tb-label" id="addLabel">+ Download</span></button>
+  <button id="pasteBtn" data-tip="Paste"><span class="ic">📋</span><span class="tb-label" id="pasteLabel">Paste</span></button>
+  <button id="grabBtn" data-tip="Grab links from page"><span class="ic">🔗</span><span class="tb-label" id="grabLabel">Grab links</span></button>
+  <button id="pauseAllBtn" data-tip="Pause all"><span class="ic">⏸️</span><span class="tb-label" id="pauseAllLabel">Pause all</span></button>
+  <button id="resumeAllBtn" data-tip="Resume all"><span class="ic">▶️</span><span class="tb-label" id="resumeAllLabel">Resume all</span></button>
+  <button id="clearDoneBtn" data-tip="Clear completed"><span class="ic">🧹</span><span class="tb-label" id="clearDoneLabel">Clear completed</span></button>
+  <button id="openDirBtn" data-tip="Open folder"><span class="ic">📂</span><span class="tb-label" id="openDirLabel">Open folder</span></button>
+  <div class="spacer"></div>
+  <input id="search" type="text" placeholder="Search">
+</div>
+
+<!-- 저장 폴더 바 (BuffloZip 풀기 경로 바 방식) -->
+<div id="slotbar">
+  <span class="slotbar-label" id="dirLabel">저장 폴더</span>
+  <input type="text" id="dir" placeholder="~/Downloads">
+  <button id="browseDirBtn" class="ghost" data-tip="폴더 선택">📁 폴더 선택</button>
+  <span class="slotbar-label" id="fileLabel">File name</span>
+  <input type="text" id="filename" placeholder="(auto from URL, single file only)">
+  <span class="slotbar-label">SHA-256</span>
+  <input type="text" id="sha256" placeholder="(optional, verify after download)">
+</div>
+
+<div id="main">
+  <!-- 왼쪽 분류 (BuffloZip 북마크 사이드바 방식) -->
+  <div id="sidebar">
+    <div class="side-title" id="sideTitle">Categories</div>
+    <div id="sideFilters"></div>
+    <select id="filter" hidden>
+      <option value="all">All</option><option value="active">Active</option>
+      <option value="done">Done</option><option value="error">Error</option><option value="scheduled">Scheduled</option><option value="torrent">Torrents</option>
+      <option value="video">Video/Audio</option><option value="archive">Archives</option>
+      <option value="doc">Documents</option><option value="media">Media</option><option value="other">Other</option>
+    </select>
+    <p class="muted" id="toolsInfo"></p>
+    <div class="side-hint" id="hint"></div>
+  </div>
+
+  <div id="content">
+    <section id="addPanel">
+      <div class="row"><textarea id="url" rows="3" placeholder="https://example.com/file.zip&#10;(one URL per line for batch)"></textarea></div>
+      <div class="row opts">
+        <label><span id="modeLabel">Mode</span>
+        <select id="mode"><option value="file">File (curl/aria2)</option><option value="video">Video/Audio (yt-dlp)</option></select></label>
+        <label id="formatWrap" hidden><span id="formatLabel">Format</span>
+        <select id="format"><option value="best">Best MP4</option><option value="1080">MP4 ≤1080p</option>
+        <option value="720">MP4 ≤720p</option><option value="mp3">Audio MP3</option><option value="m4a">Audio M4A</option></select></label>
+        <label id="subsWrap" hidden><input type="checkbox" id="subtitles"> <span id="subsLabel">Subtitles (en/ko)</span></label>
+        <label id="playlistWrap" hidden><input type="checkbox" id="playlist"> <span id="playlistLabel">Whole playlist</span></label>
+        <label><span id="engineLabel">Engine</span>
+        <select id="engine"><option value="auto">Auto</option><option value="curl">curl (1 connection)</option>
+        <option value="aria2c">aria2c (multi-connection)</option></select></label>
+        <label><span id="connLabel">Connections</span>
+        <input type="number" id="connections" value="8" min="1" max="32" style="width:60px"></label>
+        <label><span id="speedLabel">Speed limit KB/s</span>
+        <input type="number" id="speedLimit" value="0" min="0" style="width:84px"></label>
+        <label><span id="retryLabel">Retries</span>
+        <input type="number" id="retries" value="3" min="0" max="10" style="width:56px"></label>
+        <label><span id="maxLabel">At once</span>
+        <input type="number" id="maxActive" value="3" min="1" max="5" style="width:52px"></label>
+      </div>
+      <div class="row opts">
+        <label><span id="scheduleLabel">Start at (optional)</span>
+        <input type="datetime-local" id="scheduleAt"></label>
+        <label><input type="checkbox" id="categoryFolder"> <span id="categoryLabel">Save into category folder</span></label>
+        <label><input type="checkbox" id="clipboardWatch"> <span id="clipboardLabel">Watch clipboard for URLs</span></label>
+        <label><input type="checkbox" id="notifyDone" checked> <span id="notifyLabel">Notify when done</span></label>
+      </div>
+      <p class="muted" id="preview"></p>
+    </section>
+    <div id="breadcrumb"><b id="listTitle">Downloads</b></div>
+    <div id="table-wrap">
+      <section id="list"></section>
+      <div id="empty" hidden>
+        <div class="empty-big">⬇️</div>
+        <p id="emptyText">No downloads yet. Paste a URL above.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 상태바 (BuffloZip 방식) -->
+<div id="statusbar">
+  <span id="msg">Ready</span>
+  <span id="status-right">bufflodownloadmanager-v7 · v0.7.0</span>
+</div>
+<div id="version-badge">v0.7.0</div>
+
+<script src="app.js"></script>
+</body>
+</html>
