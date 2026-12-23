@@ -1,0 +1,31 @@
+{
+  "apps": [
+    {
+      "alarm_seen_version": "",
+      "design": "",
+      "features": [
+        "Common progress status card with completion and error notices (2026-12-23 spec)"
+      ],
+      "github": "",
+      "id": "bufflodownloadmanager",
+      "kind": "desktop",
+      "last_run_method": "",
+      "latest": "v8",
+      "links": [],
+      "memo": "",
+      "name": "BuffloDownloadManager",
+      "site": "",
+      "versions": [
+        {
+          "blocked": false,
+          "date": "2026-12-23",
+          "memo": "",
+          "note": "Common progress status: an overall download status card (current file, real % from bytes, active count; indeterminate when a total size is unknown), completion/failure notices on download state changes, and progress for adding URLs, grabbing links, clearing completed, SHA-256 verify, delete file and queue restore. Per-job bars are indeterminate instead of 0% when the total is unknown. Queue/settings unchanged.",
+          "status": "최신",
+          "version": "v8"
+        }
+      ],
+      "zip_prefix": "bufflodownloadmanager"
+    }
+  ]
+}
